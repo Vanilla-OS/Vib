@@ -25,6 +25,7 @@ func NewCompileCommand() *cobra.Command {
 
 	cmd.Flags().StringP("output", "o", "Containerfile", "Output path for the generated Containerfile, relative to the recipe file")
 	cmd.Flags().StringP("runtime", "r", "", "The runtime to use (docker/podman)")
+	cmd.Flags().StringP("storage", "s", "", "Output path for the image")
 	cmd.Flags().SetInterspersed(false)
 
 	return cmd
@@ -42,10 +43,12 @@ func compileCommand(cmd *cobra.Command, args []string) error {
 	var arch string
 	var containerRuntime string
 	var containerfilePath string
+	var storagePath string
 
 	arch = runtime.GOARCH
 	containerRuntime, _ = cmd.Flags().GetString("runtime")
 	containerfilePath, _ = cmd.Flags().GetString("output")
+	storagePath, _ = cmd.Flags().GetString("storage")
 
 	if len(args) == 0 {
 		for _, name := range commonNames {
@@ -69,7 +72,7 @@ func compileCommand(cmd *cobra.Command, args []string) error {
 		containerRuntime = detectedRuntime
 	}
 
-	err := core.CompileRecipe(recipePath, arch, containerRuntime, IsRoot, OrigGID, OrigUID, containerfilePath)
+	err := core.CompileRecipe(recipePath, arch, containerRuntime, IsRoot, OrigGID, OrigUID, containerfilePath, storagePath)
 	if err != nil {
 		return err
 	}
